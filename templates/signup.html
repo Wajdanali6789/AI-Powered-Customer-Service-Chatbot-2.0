@@ -1,0 +1,166 @@
+<!-- =========================
+     SIGNUP PAGE (FRONTEND)
+     Purpose: New user registration form
+     Sends data to Flask backend (/signup route)
+========================= -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Character encoding for special characters -->
+    <meta charset="UTF-8">
+
+    <!-- Responsive design for mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Signup</title>
+
+    <!-- =========================
+         INTERNAL CSS STYLING
+         (Signup page UI design)
+    ========================== -->
+    <style>
+
+        /* ===== BODY SECTION ===== */
+        /* Full screen centered layout with gradient background */
+        body{
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to right, #374870, #041042);
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        /* Card-like signup box */
+        main{
+            border: 1px solid #334155;
+            background-color: #f8fafc;
+            padding: 3vh;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ===== FORM SECTION ===== */
+        form{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== TITLE ===== */
+        h1{
+            margin: 0;
+            color: #2d24d3;
+        }
+
+        /* ===== INFO TEXT (LOGIN LINK) ===== */
+        #p1{
+            background: linear-gradient(to right, #1613bb, #4338ca);
+            color: #ffffff;
+            padding: 1vh;
+            border-radius: 6px;
+        }
+
+        /* ===== INPUT FIELDS ===== */
+        input{
+            padding: 1vh;
+            margin: 1vh;
+            width: 20vw;
+            border: 1px solid #cbd5f5;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #020617;
+        }
+
+        /* Focus effect (when user clicks input) */
+        input:focus{
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+        }
+
+        /* ===== SUBMIT BUTTON ===== */
+        button{
+            padding: 1vh;
+            width: 20vw;
+            background: linear-gradient(to right, #1613bb, #2e21bd);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor:pointer;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+
+        /* Button hover animation */
+        button:hover{
+            box-shadow: 5px 8px 18px rgba(79, 70, 229, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* ===== LINKS ===== */
+        a{
+            color: #ffffff;
+        }
+
+        /* ===== REQUIRED FIELD INDICATOR ===== */
+        .asterisk{
+            color: red;
+            align-self: flex-start;
+            width: 20vw;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         SIGNUP FORM CONTAINER
+    ========================== -->
+    <main>
+
+        <!-- Redirect to login page -->
+        <p id="p1">
+            Already have an account?
+            <a href="/">Login here</a>
+        </p>
+
+        <!-- Page Title -->
+        <h1>Sign Up</h1>
+
+        <!-- =========================
+             FORM SECTION
+             Sends POST request to Flask backend (/signup)
+        ========================== -->
+        <form action="/signup" method="POST">
+
+            <!-- Email Field -->
+            <span class="asterisk">*</span>
+            <input type="text" name="email" placeholder="email" required>
+
+            <!-- Password Field -->
+            <span class="asterisk">*</span>
+            <input type="password" name="password" placeholder="password" required>
+
+            <!-- Username Field -->
+            <span class="asterisk">*</span>
+            <input type="text" name="username" placeholder="username" required>
+
+            <!-- Submit Button -->
+            <button type="submit">Sign Up</button>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

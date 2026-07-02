@@ -1,0 +1,890 @@
+<!-- ============================================================
+                AI CHATBOT DASHBOARD (index.html)
+===============================================================
+
+Purpose:
+This file provides the user interface of the AI
+Customer Service Chatbot.
+
+Features:
+• User Dashboard
+• Chat History Sidebar
+• AI Conversation Window
+• Message Input Area
+
+Backend:
+Flask + SQLite
+
+=============================================================== -->
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <!-- ========================================================
+                    DOCUMENT INFORMATION
+    ========================================================= -->
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Chatbot Dashboard</title>
+    <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+
+    <!-- ========================================================
+                    INTERNAL STYLESHEET
+    ========================================================= -->
+
+    <style>
+
+    /* ============================================================
+                    PART 1 : GLOBAL LAYOUT
+    ===============================================================
+
+    Purpose:
+    This section defines the overall page layout and
+    sidebar appearance of the AI Chatbot Dashboard.
+
+    Sections Included:
+    1. Global Layout
+    2. Sidebar
+    3. User Information
+    4. Logout Button
+    5. New Chat Button
+    6. Chat History
+
+    =============================================================== */
+
+
+    /* ============================================================
+                        GLOBAL LAYOUT
+    ===============================================================
+
+    Purpose:
+    Applies the basic layout and default styling
+    to the entire webpage.
+
+    =============================================================== */
+
+    body{
+
+        margin:0;
+
+        font-family:"Segoe UI",sans-serif;
+
+        background:#eef3ff;
+
+        display:flex;
+
+        height:100vh;
+
+    }
+
+
+    /* ============================================================
+                        SIDEBAR
+    ===============================================================
+
+    Purpose:
+    Styles the left navigation panel.
+
+    =============================================================== */
+
+    .sidebar{
+
+        width:270px;
+
+        background:linear-gradient(180deg,#1e3a8a,#1e40af);
+
+        color:white;
+
+        display:flex;
+
+        flex-direction:column;
+
+        padding:16px;
+
+        box-shadow:4px 0 18px rgba(0,0,0,0.15);
+
+    }
+
+
+    /* ============================================================
+                      USER INFORMATION
+    ===============================================================
+
+    Purpose:
+    Displays the logged-in user's information.
+
+    =============================================================== */
+
+    .user-box{
+
+        background:rgba(255,255,255,0.12);
+
+        padding:14px;
+
+        border-radius:12px;
+
+        margin-bottom:10px;
+
+    }
+
+
+    /* ============================================================
+                       LOGOUT BUTTON
+    ===============================================================
+
+    Purpose:
+    Styles the logout button.
+
+    =============================================================== */
+
+    .logout-btn{
+
+        width:100%;
+
+        margin-top:10px;
+
+        padding:8px;
+
+        border:none;
+
+        border-radius:8px;
+
+        background:#dc2626;
+
+        color:white;
+
+        cursor:pointer;
+
+    }
+
+
+    .logout-btn:hover{
+
+        background:#b91c1c;
+
+    }
+
+
+    /* ============================================================
+                     NEW CHAT BUTTON
+    ===============================================================
+
+    Purpose:
+    Creates a new chat session.
+
+    =============================================================== */
+
+    .new-chat-btn{
+
+        background:white;
+
+        color:#1e3a8a;
+
+        border:none;
+
+        padding:10px;
+
+        border-radius:10px;
+
+        font-weight:bold;
+
+        cursor:pointer;
+
+        margin-bottom:15px;
+
+        transition:0.2s;
+
+    }
+
+
+    .new-chat-btn:hover{
+
+        background:#dbeafe;
+
+    }
+
+
+    /* ============================================================
+                    CHAT HISTORY
+    ===============================================================
+
+    Purpose:
+    Styles the Recent Chats section.
+
+    =============================================================== */
+
+    .section-title{
+
+        font-size:11px;
+
+        letter-spacing:1px;
+
+        opacity:0.8;
+
+        margin:10px 0 8px;
+
+        text-transform:uppercase;
+
+    }
+
+
+    .history{
+
+        flex:1;
+
+        overflow-y:auto;
+
+        padding-right:4px;
+
+    }
+
+
+    .history-item{
+
+        padding:10px 12px;
+
+        margin-bottom:8px;
+
+        background:rgba(255,255,255,0.12);
+
+        border-radius:10px;
+
+        cursor:pointer;
+
+        font-size:14px;
+
+        transition:0.2s;
+
+        display:flex;
+
+        justify-content:space-between;
+
+        align-items:center;
+
+    }
+
+
+    .history-item:hover{
+
+        background:rgba(255,255,255,0.25);
+
+        transform:translateX(4px);
+
+    }
+
+
+    .history-item.active{
+
+        background:white;
+
+        color:#1e3a8a;
+
+        font-weight:bold;
+
+    }
+
+
+    .history-item button{
+
+        background:transparent;
+
+        color:white;
+
+        border:none;
+
+        border-radius:5px;
+
+        cursor:pointer;
+
+        padding:3px 6px;
+
+    }
+
+
+    .sidebar-footer{
+
+        font-size:11px;
+
+        opacity:0.7;
+
+        margin-top:10px;
+
+        text-align:center;
+
+    }
+
+
+    /* ============================================================
+                  PART 2 : CHAT INTERFACE STYLING
+    ===============================================================
+
+    Purpose:
+    This section styles the main chatbot interface.
+
+    Sections Included:
+    1. Main Chat Area
+    2. Top Navigation Bar
+    3. Chat Messages
+    4. Input Area
+    5. Send Button
+    6. Notification Box
+
+    =============================================================== */
+
+
+    /* ============================================================
+                        MAIN CHAT AREA
+    ===============================================================
+
+    Purpose:
+    Styles the main content area where users
+    interact with the AI chatbot.
+
+    =============================================================== */
+
+    .main{
+
+        flex:1;
+
+        display:flex;
+
+        flex-direction:column;
+
+    }
+
+
+    /* ============================================================
+                        TOP BAR
+    ===============================================================
+
+    Purpose:
+    Displays the dashboard title.
+
+    =============================================================== */
+
+    .topbar{
+
+        background:white;
+
+        padding:14px 18px;
+
+        border-bottom:1px solid #e5e7eb;
+
+        font-weight:600;
+
+        color:#1e3a8a;
+
+        display:flex;
+
+        justify-content:space-between;
+
+    }
+    /* ============================================================
+                    THEME TOGGLE BUTTON
+=============================================================== */
+
+#theme-btn{
+
+    padding:8px 14px;
+
+    border:none;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    background:#2563eb;
+
+    color:white;
+
+    font-size:14px;
+
+}
+
+#theme-btn:hover{
+
+    background:#1d4ed8;
+
+}
+
+
+    /* ============================================================
+                       CHAT DISPLAY AREA
+    ===============================================================
+
+    Purpose:
+    Displays all chat messages.
+
+    =============================================================== */
+
+    #chat-box{
+
+        flex:1;
+
+        padding:15px;
+
+        overflow-y:auto;
+
+        display:flex;
+
+        flex-direction:column;
+
+        gap:10px;
+
+    }
+
+
+    /* ============================================================
+                       MESSAGE BUBBLES
+    ===============================================================
+
+    Purpose:
+    Styles chat messages for both the user
+    and AI chatbot.
+
+    =============================================================== */
+.message{
+
+    padding:12px 16px;
+
+    border-radius:12px;
+
+    max-width:80%;
+
+    font-size:14px;
+
+    white-space:pre-wrap;
+
+    line-height:1.7;
+
+    word-break:break-word;
+
+    overflow-wrap:anywhere;
+
+}
+
+    .user{
+
+        align-self:flex-end;
+
+        background:#2563eb;
+
+        color:white;
+
+    }
+
+
+ .bot{
+
+    align-self:flex-start;
+
+    background:white;
+
+    border:1px solid #e5e7eb;
+
+    white-space:pre-wrap;
+
+    line-height:1.7;
+
+    font-family:Consolas, "Courier New", monospace;
+    
+    word-break:break-word;
+
+    overflow-wrap:anywhere;
+
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+
+}
+    /* ============================================================
+                        INPUT AREA
+    ===============================================================
+
+    Purpose:
+    Styles the message input section.
+
+    =============================================================== */
+
+    .input-area{
+
+        display:flex;
+
+        padding:12px;
+
+        background:white;
+
+        border-top:1px solid #e5e7eb;
+
+    }
+
+
+    .input-area input{
+
+        flex:1;
+
+        padding:10px;
+
+        border-radius:8px;
+
+        border:1px solid #cbd5e1;
+
+        background:white;
+
+        color:#111827;
+
+        transition:0.25s ease;
+
+    }
+
+
+    .input-area input:focus{
+
+        outline:none;
+
+        border:2px solid #2563eb;
+
+        border-color:#2563eb;
+
+        background:#eff6ff;
+
+        color:#111827;
+
+        box-shadow:0 0 8px rgba(37,99,235,0.35);
+
+    }
+
+
+    /* ============================================================
+                        SEND BUTTON
+    ===============================================================
+
+    Purpose:
+    Styles the button used to send messages.
+
+    =============================================================== */
+
+    .input-area button{
+
+        margin-left:10px;
+
+        padding:10px 16px;
+
+        background:#1e3a8a;
+
+        color:white;
+
+        border:none;
+
+        border-radius:8px;
+
+        cursor:pointer;
+
+    }
+
+
+    .input-area button:hover{
+
+        background:#2563eb;
+
+    }
+/* ============================================================
+                    DARK THEME
+=============================================================== */
+
+body.dark-mode{
+
+    background:#111827;
+
+}
+
+body.dark-mode .sidebar{
+
+    background:#111827;
+
+}
+
+body.dark-mode .topbar{
+
+    background:#1f2937;
+
+    color:white;
+
+}
+
+body.dark-mode .main{
+
+    background:#1f2937;
+
+}
+
+body.dark-mode #chat-box{
+
+    background:#1f2937;
+
+}
+
+body.dark-mode .bot{
+
+    background:#374151;
+
+    color:white;
+
+    border-color:#4b5563;
+
+}
+
+body.dark-mode .user{
+
+    background:#2563eb;
+
+}
+
+body.dark-mode .input-area{
+
+    background:#1f2937;
+
+}
+
+body.dark-mode .input-area input{
+
+    background:#374151;
+
+    color:white;
+
+    border-color:#4b5563;
+
+}
+
+body.dark-mode .input-area input::placeholder{
+
+    color:#d1d5db;
+
+}
+
+    </style>
+
+</head>
+
+
+
+<!-- ============================================================
+                    PART 3 : SIDEBAR
+===============================================================
+
+Purpose:
+This section displays the left navigation panel
+of the AI Chatbot Dashboard.
+
+Sections Included:
+1. User Information
+2. Logout Button
+3. New Chat Button
+4. Recent Chat History
+5. Sidebar Footer
+
+=============================================================== -->
+
+<body>
+
+<!-- ============================================================
+                    SIDEBAR
+===============================================================
+
+Purpose:
+Provides quick access to user information,
+chat history, and chat management options.
+
+=============================================================== -->
+
+<div class="sidebar">
+
+    <!-- ========================================================
+                      USER INFORMATION
+    ========================================================= -->
+
+    <div class="user-box">
+
+        <!-- Logged-in Username -->
+        <h3> <i class="fa-solid fa-user"></i> {{ username }}</h3>
+
+        <!-- Logout Button -->
+        <button
+            class="logout-btn"
+            onclick="logout()">
+
+            Logout
+
+        </button>
+
+    </div>
+
+
+    <!-- ========================================================
+                      NEW CHAT BUTTON
+    ========================================================= -->
+
+    <button
+        class="new-chat-btn"
+        onclick="newChat()">
+
+        + New Chat
+
+    </button>
+
+
+    <!-- ========================================================
+                      CHAT HISTORY
+    ========================================================= -->
+
+    <div class="section-title">
+
+        Recent Chats
+
+    </div>
+
+    <!-- Notification Area -->
+    <div id="notification"></div>
+
+    <!-- Chat History (Loaded Dynamically) -->
+    <div
+        class="history"
+        id="historyBox">
+
+    </div>
+
+
+    <!-- ========================================================
+                      SIDEBAR FOOTER
+    ========================================================= -->
+
+    <div class="sidebar-footer">
+
+        AI Chatbot • Flask + SQLite
+
+    </div>
+
+</div>
+
+
+
+<!-- ============================================================
+                 PART 4 : MAIN CHAT INTERFACE
+===============================================================
+
+Purpose:
+This section contains the main chatbot interface
+where users communicate with the AI assistant.
+
+Sections Included:
+1. Top Navigation Bar
+2. Chat Display Area
+3. Message Input Area
+
+=============================================================== -->
+
+<!-- ============================================================
+                    MAIN CHAT AREA
+=============================================================== -->
+
+<div class="main">
+
+    <!-- ========================================================
+                        TOP BAR
+    =========================================================
+
+    Purpose:
+    Displays the title of the chatbot dashboard.
+
+    ========================================================= -->
+
+<div class="topbar">
+
+    <span>AI Chatbot Dashboard</span>
+
+    <button
+        id="theme-btn"
+        onclick="toggleTheme()">
+
+        🌌 Dark Mode
+
+    </button>
+
+</div>
+
+    <!-- ========================================================
+                    CHAT DISPLAY AREA
+    =========================================================
+
+    Purpose:
+    Displays all conversation messages between
+    the user and the AI chatbot.
+
+    Note:
+    Messages are loaded dynamically using JavaScript.
+
+    ========================================================= -->
+
+    <div id="chat-box"></div>
+
+
+    <!-- ========================================================
+                    MESSAGE INPUT AREA
+    =========================================================
+
+    Purpose:
+    Allows the user to type a message and send
+    it to the AI chatbot.
+
+    ========================================================= -->
+
+    <div class="input-area">
+
+        <input
+            type="text"
+            id="user-input"
+            placeholder="Type your message...">
+
+        <button onclick="sendMessage()">
+
+            Send
+
+        </button>
+
+    </div>
+
+</div>
+
+
+
+<!-- ============================================================
+                PART 5 : JAVASCRIPT INTEGRATION
+===============================================================
+
+Purpose:
+Loads the external JavaScript file that controls
+all chatbot functionality and user interactions.
+
+Responsibilities:
+• Chat Management
+• Message Handling
+• Chat History
+• Event Handling
+• Logout Functionality
+
+=============================================================== -->
+
+<!-- Load Chatbot JavaScript -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
+

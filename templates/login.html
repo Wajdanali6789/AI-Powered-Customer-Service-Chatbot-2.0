@@ -1,0 +1,448 @@
+<!-- ============================================================
+                    LOGIN PAGE (login.html)
+===============================================================
+
+Purpose:
+Provides the user login interface for the AI
+Customer Service Chatbot.
+
+Features:
+• User Authentication
+• Input Validation
+• Responsive Login Form
+
+Backend:
+Flask + SQLite
+
+=============================================================== -->
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <!-- ========================================================
+                    DOCUMENT INFORMATION
+    ========================================================= -->
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Login</title>
+
+
+    <!-- ========================================================
+                    INTERNAL STYLESHEET
+    ========================================================= -->
+
+    <style>
+
+    /* ============================================================
+                    PART 1 : LOGIN PAGE STYLING
+    ===============================================================
+
+    Purpose:
+    This section contains the overall styling of
+    the Login page.
+
+    Sections Included:
+    1. Body Layout
+    2. Login Container
+    3. Login Form
+    4. Page Title
+
+    =============================================================== */
+
+
+    /* ============================================================
+                        BODY LAYOUT
+    ===============================================================
+
+    Purpose:
+    Centers the login form on the screen and
+    applies the page background.
+
+    =============================================================== */
+
+    body{
+
+        margin:0;
+
+        height:100vh;
+
+        display:flex;
+
+        justify-content:center;
+
+        align-items:center;
+
+        background:linear-gradient(
+            to right,
+            #374870,
+            #041042
+        );
+
+    }
+
+
+    /* ============================================================
+                    LOGIN CONTAINER
+    ===============================================================
+
+    Purpose:
+    Styles the main login card.
+
+    =============================================================== */
+
+    main{
+
+        border:1px solid #334155;
+
+        background:#f8fafc;
+
+        padding:3vh;
+
+        border-radius:8px;
+
+        display:flex;
+
+        flex-direction:column;
+
+        align-items:center;
+
+        box-shadow:0 20px 40px rgba(133,106,106,0.35);
+
+    }
+
+
+    /* ============================================================
+                        LOGIN FORM
+    ===============================================================
+
+    Purpose:
+    Arranges all form elements vertically.
+
+    =============================================================== */
+
+    form{
+
+        display:flex;
+
+        flex-direction:column;
+
+        align-items:center;
+
+    }
+
+
+    /* ============================================================
+                        PAGE TITLE
+    ===============================================================
+
+    Purpose:
+    Styles the Login heading.
+
+    =============================================================== */
+
+    h1{
+
+        margin:0;
+
+        color:#2d24d3;
+
+    }
+
+
+
+    /* ============================================================
+                      INPUT FIELDS
+    ===============================================================
+
+    Purpose:
+    Styles all input fields used in the login form.
+
+    =============================================================== */
+
+    input{
+
+        padding:1vh;
+
+        margin:1vh;
+
+        width:20vw;
+
+        border:1px solid #cbd5f5;
+
+        border-radius:6px;
+
+        background:#ffffff;
+
+        color:#020617;
+
+    }
+
+
+    /* ============================================================
+                      INPUT FOCUS EFFECT
+    ===============================================================
+
+    Purpose:
+    Highlights the active input field.
+
+    =============================================================== */
+
+    input:focus{
+
+        outline:none;
+
+        border-color:#6366f1;
+
+        box-shadow:0 0 0 2px rgba(99,102,241,0.25);
+
+    }
+
+
+    /* ============================================================
+                        LOGIN BUTTON
+    ===============================================================
+
+    Purpose:
+    Styles the Login button.
+
+    =============================================================== */
+
+    button{
+
+        padding:1vh;
+
+        width:20vw;
+
+        background:linear-gradient(
+            to right,
+            #1613bb,
+            #2e21bd
+        );
+
+        color:#ffffff;
+
+        border:none;
+
+        border-radius:6px;
+
+        cursor:pointer;
+
+        font-weight:500;
+
+        transition:all 0.25s ease;
+
+    }
+
+
+    /* ============================================================
+                    BUTTON HOVER EFFECT
+    ===============================================================
+
+    Purpose:
+    Adds a hover animation to the Login button.
+
+    =============================================================== */
+
+    button:hover{
+
+        box-shadow:0 8px 18px rgba(79,70,229,0.45);
+
+        transform:translateY(-2px);
+
+    }
+
+
+    /* ============================================================
+                  REQUIRED FIELD INDICATOR
+    ===============================================================
+
+    Purpose:
+    Displays the red asterisk (*) for
+    required input fields.
+
+    =============================================================== */
+
+    .asterisk{
+
+        color:red;
+
+        align-self:flex-start;
+
+        width:100%;
+
+        text-align:left;
+
+        margin-left:5px;
+
+    }
+
+    </style>
+
+</head>
+
+
+<!-- ============================================================
+                    LOGIN PAGE
+=============================================================== -->
+
+<body>
+
+
+<!-- ============================================================
+                    LOGIN CONTAINER
+===============================================================
+
+Purpose:
+Contains the complete login form.
+
+=============================================================== -->
+
+<main>
+
+
+    <!-- ========================================================
+                        PAGE TITLE
+    ========================================================= -->
+
+    <h1>
+
+        Login
+
+    </h1>
+
+
+    <!-- ========================================================
+                        LOGIN FORM
+    =========================================================
+
+    Purpose:
+    Collects the user's login credentials and
+    sends them to the Flask backend.
+
+    Method:
+    POST
+
+    Route:
+    /login
+
+    ========================================================= -->
+
+    <form
+        action="/login"
+        method="POST">
+
+
+        <!-- Email Address -->
+
+        <span class="asterisk">*</span>
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required>
+
+
+        <!-- Password -->
+
+        <span class="asterisk">*</span>
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required>
+
+
+        <!-- Submit Button -->
+
+        <button type="submit">
+
+            Login
+
+        </button>
+
+    </form>
+
+</main>
+
+
+
+<!-- ============================================================
+                PART 3 : CLIENT-SIDE VALIDATION
+===============================================================
+
+Purpose:
+Performs basic validation before sending the
+login request to the Flask backend.
+
+Responsibilities:
+• Check required fields
+• Prevent empty form submission
+• Display validation message
+
+=============================================================== -->
+
+<script>
+
+    /* ============================================================
+                    LOGIN FORM VALIDATION
+    ===============================================================
+
+    Purpose:
+    Validates the login form before submission.
+
+    Workflow:
+    1. Capture form submission.
+    2. Read email and password.
+    3. Remove extra spaces.
+    4. Check for empty fields.
+    5. Stop submission if validation fails.
+    6. Otherwise, submit the form normally.
+
+    =============================================================== */
+
+    document
+        .querySelector("form")
+        .addEventListener("submit", function (e) {
+
+            // Get user input
+            const email = document
+                .querySelector("input[name='email']")
+                .value
+                .trim();
+
+            const password = document
+                .querySelector("input[name='password']")
+                .value
+                .trim();
+
+            // Validate required fields
+            if (!email || !password) {
+
+                e.preventDefault();
+
+                alert("Fill all fields ❌");
+
+                return;
+
+            }
+
+            // Validation successful
+            // Form will be submitted automatically
+
+        });
+
+</script>
+
+</body>
+
+</html>
